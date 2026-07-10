@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Nazwaa 🐻</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF6EE;
+    --pink:#FFD3E0;
+    --pink-deep:#FF8FAB;
+    --brown:#7A5C4A;
+    --gold:#F6C453;
+    --mint:#BFEFDA;
+    --ink:#5C4433;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    height:100%;
+    font-family:'Baloo 2', sans-serif;
+    background: radial-gradient(circle at 20% 20%, #FFE9D6, var(--cream) 60%);
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .sky{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+  .float{
+    position:absolute;
+    font-size:28px;
+    opacity:.55;
+    animation: drift linear infinite;
+  }
+  @keyframes drift{
+    from{ transform: translateY(110vh) rotate(0deg); }
+    to{ transform: translateY(-15vh) rotate(30deg); }
+  }
+
+  .stage{
+    position:relative;
+    z-index:1;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    perspective:1800px;
+  }
+
+  .book{
+    width:min(90vw, 480px);
+    height:min(78vh, 620px);
+    position:relative;
+  }
+
+  .page{
+    position:absolute;
+    inset:0;
+    background: #fffdf9;
+    border-radius:26px;
+    box-shadow: 0 30px 60px -20px rgba(122,92,74,.35), 0 0 0 2px rgba(255,255,255,.6) inset;
+    padding:38px 32px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:18px;
+    transform-origin:left center;
+    transition: transform .8s cubic-bezier(.65,0,.35,1), opacity .5s ease;
+    backface-visibility:hidden;
+  }
+  .page::before{
+    content:"";
+    position:absolute;
+    top:14px; bottom:14px; left:14px;
+    width:2px;
+    background: repeating-linear-gradient(to bottom, var(--pink) 0 8px, transparent 8px 16px);
+    border-radius:2px;
+    opacity:.7;
+  }
+  .page-num{
+    position:absolute;
+    bottom:16px;
+    right:22px;
+    font-family:'Caveat', cursive;
+    font-size:20px;
+    color:var(--pink-deep);
+  }
+
+  .badge{
+    font-size:52px;
+    animation: pop 1.8s ease-in-out infinite;
+  }
+  @keyframes pop{
+    0%,100%{ transform: scale(1) rotate(-4deg); }
+    50%{ transform: scale(1.12) rotate(4deg); }
+  }
+
+  h1{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:44px;
+    color:var(--pink-deep);
+    line-height:1.15;
+  }
+  p.lead{
+    font-size:19px;
+    line-height:1.5;
+    color:var(--ink);
+    max-width:340px;
+  }
+  .highlight{
+    color:var(--pink-deep);
+    font-weight:800;
+  }
+
+  .nav-btn{
+    margin-top:6px;
+    border:none;
+    background: var(--pink-deep);
+    color:#fff;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    padding:12px 28px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow: 0 8px 18px -6px rgba(255,143,171,.7);
+    transition: transform .15s ease;
+  }
+  .nav-btn:hover{ transform: translateY(-2px) scale(1.03); }
+  .nav-btn:active{ transform: translateY(0) scale(.97); }
+
+  .choice-row{
+    display:flex;
+    gap:16px;
+    margin-top:10px;
+    position:relative;
+    height:60px;
+    width:100%;
+    justify-content:center;
+    align-items:center;
+  }
+  .btn-terima, .btn-tolak{
+    padding:13px 26px;
+    border:none;
+    border-radius:999px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:16px;
+    cursor:pointer;
+  }
+  .btn-terima{
+    background: linear-gradient(135deg, var(--gold), #FFB84C);
+    color:#5c3d00;
+    box-shadow: 0 10px 20px -8px rgba(246,196,83,.8);
+    transition: transform .15s ease;
+  }
+  .btn-terima:hover{ transform: scale(1.06); }
+  .btn-tolak{
+    background:#fff;
+    color:var(--pink-deep);
+    border:2px solid var(--pink-deep);
+    position:absolute;
+    transition: transform .18s ease-out, left .18s ease-out, top .18s ease-out;
+  }
+
+  .stamp{
+    font-family:'Caveat', cursive;
+    font-size:15px;
+    color:#B99B7C;
+    margin-top:2px;
+  }
+
+  /* stack ordering */
+  #page1{ z-index:5; }
+  #page2{ z-index:4; }
+  #page3{ z-index:3; }
+  #page4{ z-index:6; }
+
+  .flipped{
+    transform: rotateY(-150deg);
+    opacity:0;
+    pointer-events:none;
+  }
+
+  #page4{
+    opacity:0;
+    transform: scale(.85) rotate(-3deg);
+    pointer-events:none;
+  }
+  #page4.show{
+    opacity:1;
+    transform: scale(1) rotate(0deg);
+    pointer-events:auto;
+    transition: transform .55s cubic-bezier(.34,1.56,.64,1), opacity .4s ease;
+  }
+
+  .confetti{
+    position:fixed;
+    top:-10px;
+    font-size:20px;
+    pointer-events:none;
+    animation: fall linear forwards;
+    z-index:20;
+  }
+  @keyframes fall{
+    to{ transform: translateY(105vh) rotate(360deg); opacity:.9; }
+  }
+
+  .heart-loop{
+    font-size:60px;
+    animation: beat 1s ease-in-out infinite;
+  }
+  @keyframes beat{
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.22); }
+  }
+
+  @media (max-width: 420px){
+    h1{ font-size:34px; }
+    p.lead{ font-size:17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="stage">
+  <div class="book">
+
+    <!-- HALAMAN 1 -->
+    <div class="page" id="page1">
+      <div class="page-num">1</div>
+      <div class="badge">🐻💌</div>
+      <h1>Buat Nazwaa...</h1>
+      <p class="lead">Aku suka kamu, Nazwaa. Aku suka sifat kamu yang <span class="highlight">centil</span> tapi juga <span class="highlight">gemesin</span> banget, bikin gemes tiap hari 🫶</p>
+      <button class="nav-btn" onclick="goTo(2)">Lanjut baca &gt;</button>
+    </div>
+
+    <!-- HALAMAN 2 -->
+    <div class="page" id="page2">
+      <div class="page-num">2</div>
+      <div class="badge">🥺✨</div>
+      <h1>Boleh gak sih...</h1>
+      <p class="lead">Kamu mau gak jadi <span class="highlight">my kisah</span>? Pacaran gitu hehe :3</p>
+      <button class="nav-btn" onclick="goTo(3)">Lanjut ke halaman terakhir &gt;</button>
+    </div>
+
+    <!-- HALAMAN 3 -->
+    <div class="page" id="page3">
+      <div class="page-num">3</div>
+      <div class="badge">💗</div>
+      <h1>Jawabannya...?</h1>
+      <p class="lead">Pilih salah satu ya, Nazwaa 👇</p>
+      <div class="choice-row">
+        <button class="btn-terima" onclick="terima()">Terima 💖</button>
+        <button class="btn-tolak" id="tolakBtn">Tolak</button>
+      </div>
+      <div class="stamp">psst, tombol yang satu agak nakal loh~</div>
+    </div>
+
+    <!-- HALAMAN 4 (HASIL) -->
+    <div class="page" id="page4">
+      <div class="heart-loop">💖</div>
+      <h1>Yeayyy!!</h1>
+      <p class="lead">Sekarang resmi jadiann, lov u sayangg 🥰🐻💌</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // background floating hearts
+  const sky = document.getElementById('sky');
+  const emojis = ['💕','🩷','✨','🐻','💌','🌸'];
+  for(let i=0;i<18;i++){
+    const el = document.createElement('div');
+    el.className='float';
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = Math.random()*100+'vw';
+    el.style.fontSize = (18+Math.random()*22)+'px';
+    el.style.animationDuration = (10+Math.random()*12)+'s';
+    el.style.animationDelay = (Math.random()*10)+'s';
+    sky.appendChild(el);
+  }
+
+  function goTo(n){
+    for(let i=1;i<=3;i++){
+      const p = document.getElementById('page'+i);
+      if(i < n) p.classList.add('flipped');
+    }
+  }
+
+  // tombol tolak kabur terus, gak berfungsi
+  const tolakBtn = document.getElementById('tolakBtn');
+  const choiceRow = tolakBtn.parentElement;
+
+  function runAway(){
+    const rowRect = choiceRow.getBoundingClientRect();
+    const maxX = Math.max(rowRect.width - tolakBtn.offsetWidth - 4, 10);
+    const maxY = Math.max(rowRect.height - tolakBtn.offsetHeight - 4, 10);
+    const x = Math.random()*maxX;
+    const y = Math.random()*maxY;
+    tolakBtn.style.left = x + 'px';
+    tolakBtn.style.top = y + 'px';
+  }
+  tolakBtn.style.left = (choiceRow.offsetWidth/2 + 60) + 'px';
+  tolakBtn.style.top = '0px';
+  tolakBtn.addEventListener('mouseenter', runAway);
+  tolakBtn.addEventListener('click', function(e){
+    e.preventDefault();
+    runAway();
+  });
+  tolakBtn.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    runAway();
+  });
+
+  function terima(){
+    document.getElementById('page3').classList.add('flipped');
+    const p4 = document.getElementById('page4');
+    p4.classList.add('show');
+    burstConfetti();
+  }
+
+  function burstConfetti(){
+    const pieces = ['🎉','💖','✨','🩷','🎊','💫'];
+    for(let i=0;i<40;i++){
+      setTimeout(()=>{
+        const c = document.createElement('div');
+        c.className='confetti';
+        c.textContent = pieces[Math.floor(Math.random()*pieces.length)];
+        c.style.left = Math.random()*100+'vw';
+        c.style.animationDuration = (2+Math.random()*2)+'s';
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(), 4200);
+      }, i*60);
+    }
+  }
+</script>
+
+</body>
+</html>
